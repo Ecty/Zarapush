@@ -1,4 +1,4 @@
-import os, urllib.request, urllib.parse
+import os, re, urllib.request, urllib.parse
 
 URL = "https://www.zara.com/tr/tr/cift-tarafli-suni-kurk-ceket-p04341741.html?v1=553691475"
 TOKEN = os.environ["TG_TOKEN"]
@@ -20,14 +20,13 @@ except Exception as e:
         tg(f"Test: Zara sayfasına erişilemedi: {e}")
     raise SystemExit(1)
 
+m = re.search(r"<title>(.*?)</title>", html, re.S)
+baslik = m.group(1).strip()[:80] if m else "yok"
 urun_var = "KÜRK CEKET" in html
 tukendi = "TÜKENDİ" in html
-print("sayfa uzunluğu:", len(html), "| ürün:", urun_var, "| tükendi:", tukendi)
+print("uzunluk:", len(html), "| baslik:", baslik, "| urun:", urun_var, "| tukendi:", tukendi)
 
 if urun_var and not tukendi:
     tg("STOK GELDİ! Hemen bak: " + URL)
 elif os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-        import re
-    m = re.search(r"<title>(.*?)</title>", html, re.S)
-    baslik = m.group(1).strip()[:80] if m else "yok"
-    tg(f"Test: uzunluk={len(html)}, başlık={baslik}")
+    tg(f"Test: uzunluk={len(html)}, ürün={urun_var}, tükendi={tukendi}, başlık={baslik}")

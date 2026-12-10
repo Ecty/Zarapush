@@ -27,4 +27,7 @@ print("sayfa uzunluğu:", len(html), "| ürün:", urun_var, "| tükendi:", tuken
 if urun_var and not tukendi:
     tg("STOK GELDİ! Hemen bak: " + URL)
 elif os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-    tg(f"Test OK. Ürün bulundu: {urun_var}, tükendi yazısı: {tukendi}")
+        import re
+    m = re.search(r"<title>(.*?)</title>", html, re.S)
+    baslik = m.group(1).strip()[:80] if m else "yok"
+    tg(f"Test: uzunluk={len(html)}, başlık={baslik}")
